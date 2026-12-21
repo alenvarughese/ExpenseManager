@@ -3,11 +3,11 @@ const searchField = document.querySelector("#searchField");
 const tableOutput = document.querySelector(".table-output");
 const appTable = document.querySelector(".app-table");
 const paginationContainer = document.querySelector(".pagination-container");
-tableOutput.style.display = "none";
+if (tableOutput) tableOutput.style.display = "none";
 const noResults = document.querySelector(".no-results");
 const tbody = document.querySelector(".table-body");
 
-searchField.addEventListener("keyup", (e) => {
+searchField?.addEventListener("keyup", (e) => {
   const searchValue = e.target.value;
 
   if (searchValue.trim().length > 0) {
@@ -16,6 +16,7 @@ searchField.addEventListener("keyup", (e) => {
     fetch("/search-expenses", {
       body: JSON.stringify({ searchText: searchValue }),
       method: "POST",
+      headers: {"X-CSRFToken": decodeURIComponent(document.cookie.split("; ").find(c => c.startsWith("csrftoken="))?.split("=")[1] || "")},
     })
       .then((res) => res.json())
       .then((data) => {
@@ -31,13 +32,8 @@ searchField.addEventListener("keyup", (e) => {
         } else {
           noResults.style.display = "none";
           data.forEach((item) => {
-            tbody.innerHTML += `
-                <tr>
-                <td>${item.amount}</td>
-                <td>${item.category}</td>
-                <td>${item.description}</td>
-                <td>${item.date}</td>
-                </tr>`;
+            const row = tbody.insertRow();
+            for (const value of [item.amount, item.category, item.description, item.date]) row.insertCell().textContent = value;
           });
         }
       });

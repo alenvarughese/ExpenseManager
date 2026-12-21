@@ -1,3 +1,5 @@
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect,HttpResponseRedirect
 from django.contrib.auth.decorators import login_required
 from .models import Category, Expense
@@ -88,16 +90,6 @@ def add_expense(request):
             messages.error(request, 'description is required')
             return render(request, 'expenses/add_expense.html', context)
         
-        initial_predicted_category = request.POST.get('initial_predicted_category')
-        if predicted_category != initial_predicted_category:
-            new_data = {
-            'description': description,
-            'category': predicted_category,
-        }
-
-        update_url = 'http://127.0.0.1:8000/api/update-dataset/'
-        response = requests.post(update_url, json={'new_data': new_data})
-
         try:
             date = datetime.datetime.strptime(date_str, '%Y-%m-%d').date()
             today = datetime.date.today()
@@ -129,7 +121,7 @@ def add_expense(request):
 
 @login_required
 def expense_edit(request, id):
-    expense = Expense.objects.get(pk=id)
+    expense = get_object_or_404(Expense, pk=id, owner=request.user)
     categories = Category.objects.all()
     context = {
         'expense': expense,
@@ -174,12 +166,13 @@ def expense_edit(request, id):
             return redirect('expenses')
         except ValueError:
             messages.error(request, 'Invalid date format')
-            return render(request, 'expenses/edit_income.html', context)
+            return render(request, 'expenses/edit-expense.html', context)
 
 
 @login_required
+@require_POST
 def delete_expense(request, id):
-    expense = Expense.objects.get(pk=id)
+    expense = get_object_or_404(Expense, pk=id, owner=request.user)
     expense.delete()
     messages.success(request, 'Expense removed')
     return redirect('expenses')
@@ -217,6 +210,8 @@ def stats_view(request):
 # Removed predict_category function - now using API endpoint directly
     
 
+@login_required
+@require_POST
 def set_expense_limit(request):
     if request.method == "POST":
         daily_expense_limit = request.POST.get('daily_expense_limit')

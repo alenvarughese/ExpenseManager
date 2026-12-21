@@ -1,3 +1,6 @@
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
 from django.shortcuts import render,redirect,HttpResponseRedirect
 from .forms import User_Profile
 from django.contrib import messages
@@ -5,6 +8,7 @@ from django.contrib.auth.models import User
 from userincome.models import Source
 
 
+@login_required
 def userprofile(request):
     Sources=Source.objects.filter(owner=request.user)
     if request.user.is_authenticated:
@@ -20,6 +24,8 @@ def userprofile(request):
         messages.info(request,"You need to login first to view your profile")
         return HttpResponseRedirect('/authentication/login/')
     
+@login_required
+@require_POST
 def addSource(request):
     form=User_Profile(instance=request.user)
     if request.method=="POST":
@@ -35,8 +41,10 @@ def addSource(request):
         messages.success(request,'Source added successfully')
         return HttpResponseRedirect('/account/')
     
+@login_required
+@require_POST
 def deleteSource(request,id):
-    obj=Source.objects.get(pk=id)
+    obj=get_object_or_404(Source, pk=id, owner=request.user)
     Source.delete(obj)
     messages.success(request,"source deleted successfully")
     return HttpResponseRedirect('/account/')

@@ -7,6 +7,7 @@ from expenses.models import Expense
 from django.http import HttpResponse
 from django.contrib import messages
 import matplotlib.pyplot as plt
+import io, base64
 from django.contrib.auth.decorators import login_required
 
 
@@ -39,7 +40,7 @@ def forecast(request):
     forecast = model_fit.forecast(steps=forecast_steps)
 
     # Create a DataFrame for the forecasted expenses
-    forecast_data = pd.DataFrame({'Date': forecast_index, 'Forecasted_Expenses': forecast})
+    forecast_data = pd.DataFrame({'Date': forecast_index, 'Forecasted_Expenses': np.asarray(forecast)})
     
     # Convert the forecast data to a list of dictionaries
     forecast_data_list = forecast_data.reset_index().to_dict(orient='records')
@@ -60,12 +61,13 @@ def forecast(request):
     plt.legend()
 
     # Save the plot to a file without displaying it
-    plot_file = 'static/img/forecast_plot.png'
-    plt.savefig(plot_file)
+    plot_file = io.BytesIO()
+    plt.savefig(plot_file, format='png')
     plt.close()
     # Pass the data to the template
     context = {
         'forecast_data': forecast_data_list,
+        'plot_data': base64.b64encode(plot_file.getvalue()).decode('ascii'),
         'total_forecasted_expenses': total_forecasted_expenses,
         'category_forecasts': category_forecasts,
     }

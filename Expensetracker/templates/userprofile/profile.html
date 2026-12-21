@@ -102,7 +102,7 @@
         </form>
         <div>
             {% for source in sources %}
-            <li class="list">{{source}} <a href="{%url 'deleteSource' source.id%}"> Delete</a></li>
+            <li class="list">{{source}} <form method="post" action="{% url 'deleteSource' source.id %}" style="display:inline">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Delete</button></form></li>
             {% endfor %}
         </div>
     </div>

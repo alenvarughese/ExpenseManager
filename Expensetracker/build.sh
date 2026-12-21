@@ -1,0 +1,5 @@
+set -eu
+pip install -r requirements.txt
+python manage.py check
+python manage.py collectstatic --noinput
+python manage.py test deployment_tests

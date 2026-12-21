@@ -56,7 +56,7 @@
 
     <!-- Display the plot in a responsive container -->
     <div class="mt-4">
-        <img src="{% static 'img/forecast_plot.png' %}" alt="Expense Forecast Plot" class="img-fluid">
+        <img src="data:image/png;base64,{{ plot_data }}" alt="Expense Forecast Plot" class="img-fluid">
     </div>
     {% endif %}
 </div>

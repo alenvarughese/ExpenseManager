@@ -17,7 +17,9 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from django.http import HttpResponse
 urlpatterns = [
+    path('healthz/', lambda request: HttpResponse('ok')),
     path('admin/', admin.site.urls),
     path('', include('expenses.urls')),
     path('authentication/', include('authentication.urls')),
