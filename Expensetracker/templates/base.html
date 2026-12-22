@@ -15,7 +15,7 @@
     {% block link %}
 
     {% endblock link %}
-    <title>MyExpenses | {% block title %} {% endblock %}</title>
+    <title>ExpenseWise{% block title %}{% endblock %}</title>
     
     <link href="{% static 'css/bootstrap.min.css'%}" rel="stylesheet" />
     <link href="{% static 'css/main.css'%}" rel="stylesheet" />
@@ -23,43 +23,15 @@
 
     <!-- Custom styles for this template -->
     <link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/responsive.css' %}" rel="stylesheet" />
     {% block css %}
 
     {% endblock css %}
 
     <style>
-        .content {
-            width: 100%;
-            overflow-y: scroll;
-           
-            height: 100vh;
-            
-        }
-
-        #sidebar {
-            position: sticky;
-            top: 0;
-            height: 100%;
-            z-index: 2;
-           
-        }
-
         .black-text {
             color: black;
             font-weight: bold;
-
-        }
-
-        #sidebar .custom-menu {
-            position: absolute;
-        }
-
-        .logo {
-            font-size: 25px;
-        }
-
-        .sidebar-collapsed .content {
-            margin: auto;
         }
     </style>
 </head>
@@ -67,6 +39,7 @@
 <body>
 
     <div class="wrapper d-flex align-items-stretch">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
         <nav id="sidebar">
             <div class="custom-menu">
                 <button type="button" id="sidebarCollapse" class="btn btn-primary">
@@ -136,7 +109,7 @@
 
         <div class="content">
             {% include "navbar.html" %}
-            <div class="container-fluid  ">
+            <div class="container-fluid main-page-container">
                 {% block content %} {% endblock %}
             </div>
         </div>

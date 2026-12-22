@@ -1,109 +1,67 @@
 {% extends "base.html" %}
-{% block css %}
-<style>
-    .container {
-        height: 100vh;
-        width: 80%;
-        margin: auto;
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .form {
-        height: 100%;
-        width: 50%;
-        padding: 20px;
-        margin: 5%;
-
-    }
-
-    .form1 {
-        height: 50%;
-        width: 50%;
-        padding: 20px;
-        margin: 5%;
-        margin-top: 15%;
-
-    }
-
-
-    h3 {
-        padding: 20px;
-    }
-
-    .message {
-        margin-bottom: 30px;
-        padding: 10px;
-        padding-left: 0;
-    }
-
-    .label {
-        margin-right: 20px;
-        height: auto;
-        min-width: 100px;
-        display: inline-block;
-        margin: auto;
-    }
-
-    .danger {
-        margin: 10px;
-    }
-
-    @media (max-width:850px) {
-        .container {
-            display: block;
-        }
-
-        .form,
-        .form1 {
-            height: 65%;
-            width: 100%;
-            border: 2px solid red;
-        }
-
-
-    }
-</style>
-{% endblock css %}
-
 {% block content %}
-<div class="container">
+<div class="container-fluid px-2 px-md-4 mt-4">
+    <div class="row">
+        <div class="col-12 col-lg-7 mb-4">
+            <div class="card shadow-sm profile-form-card">
+                <div class="card-body">
+                    {% if messages %}
+                    <div class="mb-3">
+                        {% for message in messages %}
+                        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
 
-    <form action="" class="form" method="post">
-        {% if messages %}
-        <div class="message">
+                    <h3 class="mb-4">Welcome {{ request.user.username|capfirst }}!</h3>
 
-            {% for message in messages %}
-            <div {% if message.tags %} class="alert-{{message.tags}}" {% endif %}>{{message}}</div>
-            {% endfor %}
+                    <form action="" method="post">
+                        {% csrf_token %}
+                        {% for fm in form %}
+                        <div class="form-group">
+                            <label>{{ fm.label_tag }}</label>
+                            {{ fm }}
+                            {% if fm.errors %}
+                            <div class="text-danger small mt-1">{{ fm.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <input type="submit" class="btn btn-primary mt-2" value="Update">
+                    </form>
+                </div>
+            </div>
         </div>
 
-        {% endif %}
-        <h3>Welcome {{request.user.username|capfirst}} !</h3>
-
-
-        {% csrf_token %}
-        <table>
-            {% for fm in form %}
-            <p class="label"> {{fm.label_tag}} </p> {{fm}} <span class="alert-danger danger"> {{fm.errors|striptags}}
-            </span><br><br>
-            {% endfor %}
-        </table>
-        <input type="submit" class="btn btn-primary" value="Update">
-
-    </form>
-
-    <div class="form1">
-        <form action="{%url 'addSource'%}" method="POST">
-            {% csrf_token %}
-            <div> Add Income Sources : </div>
-            <input type="text" placeholder="Source" name="Source">
-            <input type="submit" class="btn btn-primary m-2">
-        </form>
-        <div>
-            {% for source in sources %}
-            <li class="list">{{source}} <form method="post" action="{% url 'deleteSource' source.id %}" style="display:inline">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Delete</button></form></li>
-            {% endfor %}
+        <div class="col-12 col-lg-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="mb-3">Income Sources</h4>
+                    <form action="{% url 'addSource' %}" method="POST" class="mb-3">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Add new source" name="Source" required>
+                            <div class="input-group-append">
+                                <input type="submit" class="btn btn-primary" value="Add">
+                            </div>
+                        </div>
+                    </form>
+                    <ul class="list-group list-group-flush">
+                        {% for source in sources %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span>{{ source }}</span>
+                            <form method="post" action="{% url 'deleteSource' source.id %}" style="display:inline">
+                                {% csrf_token %}
+                                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted px-0">No income sources added yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 </div>

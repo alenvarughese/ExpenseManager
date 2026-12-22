@@ -1,11 +1,11 @@
 {% extends 'base.html'%} {% block content %}
 
-<div class="container mt-4">
+<div class="container-fluid px-2 px-md-4 mt-4">
     <h5>Preferred Currency</h5>
     {% include 'partials/_messages.html' %}
     <form action="{% url 'preferences'%}" method="post">
         {% csrf_token %}
-        <div class="input-group">
+        <div class="input-group preferences-currency-group">
             <select name="currency" class="custom-select" id="inputGroupSelect04">
                 {% if user_preferences.currency%}
                 <option name="currency" selected value="{{user_preferences.currency}}">{{user_preferences.currency}}
@@ -24,7 +24,7 @@
         </div>
     </form>
 </div>
-<div class="container mt-5">
+<div class="container-fluid px-2 px-md-4 mt-5">
     <h5 class="mt-5">Your Current Daily Expense Limit is : <b> {{daily_expense_limit}} </b></h5>
     <form action="{%url 'set-daily-expense-limit'%}" method="POST">
         {% csrf_token %}

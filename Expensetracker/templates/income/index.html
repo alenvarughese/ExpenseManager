@@ -4,11 +4,11 @@
 
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-md-10">
+<div class="container-fluid px-2 px-md-4 mt-4">
+    <div class="row align-items-center mb-3">
+        <div class="col-12 col-md-9 col-lg-10 mb-2 mb-md-0">
             <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
+                <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
                         <a href="">Income</a>
                     </li>
@@ -19,26 +19,25 @@
             </nav>
         </div>
 
-        <div class="col-md-2">
-            <a href="{% url 'add-income'%}" class="btn btn-primary">Add Income</a>
+        <div class="col-12 col-md-3 col-lg-2 text-md-right">
+            <a href="{% url 'add-income'%}" class="btn btn-primary btn-block">Add Income</a>
         </div>
     </div>
 
-    <div class="container">
+    <div class="px-0">
         {% include 'partials/_messages.html' %}
 
         {% if income.count %}
 
-        <div class="row">
-            <div class="col-md-8"></div>
-            <div class="col-md-4">
-
+        <div class="row mb-2">
+            <div class="col-12 col-md-7 col-lg-8"></div>
+            <div class="col-12 col-md-5 col-lg-4">
                 <div class="form-group">
                     <input type="text" class="form-control" id="searchField" placeholder="Search">
                 </div>
             </div>
         </div>
-        <div class="app-table">
+        <div class="app-table table-responsive">
 
             <table class="table table-stripped table-hover">
                 <thead>
@@ -73,7 +72,7 @@
         </div>
 
         <p class="no-results" style="display: none;">No results </p>
-        <div class="table-output">
+        <div class="table-output table-responsive">
 
 
             <table class="table table-stripped table-hover">
