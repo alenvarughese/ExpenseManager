@@ -42,13 +42,18 @@
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
         <nav id="sidebar">
             <div class="custom-menu">
-                <button type="button" id="sidebarCollapse" class="btn btn-primary">
+                <button type="button" id="sidebarCollapse" class="btn btn-primary" aria-label="Toggle Sidebar">
                     <i class="fa fa-bars"></i>
                     <span class="sr-only">Toggle Menu</span>
                 </button>
             </div>
-            <div class="p-4 pt-5">
-                <h1><a href="/" class="logo">ExpenseWise</a></h1>
+            <div class="p-4 pt-5 sidebar-inner">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h1 class="mb-0"><a href="/" class="logo">ExpenseWise</a></h1>
+                    <button type="button" id="mobileSidebarClose" class="btn btn-sm sidebar-close-btn" aria-label="Close Menu">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
                 <ul class="list-unstyled components mb-5">
                     <h6 class="sidebar-heading mt-4 mb-1 black-text ">
                         Dashboard

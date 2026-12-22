@@ -33,7 +33,7 @@
 		toggleSidebar();
 	});
 
-	$('#sidebarBackdrop').on('click', function () {
+	$('#sidebarBackdrop, #mobileSidebarClose').on('click', function () {
 		closeMobileSidebar();
 	});
 
