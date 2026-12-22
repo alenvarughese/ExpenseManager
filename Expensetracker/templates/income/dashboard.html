@@ -208,56 +208,58 @@
 
 
                     </div>
-                    <!-- End of Content Wrapper -->
+                    <!-- End of Content Row -->
 
                 </div>
-                <!-- End of Page Wrapper -->
+                <!-- /.container-fluid -->
 
-                <!-- Scroll to Top Button-->
-                <a class="scroll-to-top rounded" href="#page-top">
-                    <i class="fas fa-angle-up"></i>
-                </a>
+            </div>
+            <!-- End of Main Content -->
 
-                <!-- Logout Modal-->
+        </div>
+        <!-- End of Content Wrapper -->
 
-                <script src="{%static 'js/jquery.min.js'%}"></script>
-                <script src="{%static 'js/bootstrap.bundle.min.js' %}"></script>
+    </div>
+    <!-- End of Page Wrapper -->
 
-                <!-- Core plugin JavaScript-->
-                <script src="{%static 'js/jquery.easing.min.js' %}"></script>
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
 
-                <!-- Custom scripts for all pages-->
-                <script src="{%static 'js/sb-admin-2.min.js' %}"></script>
+    <!-- Core plugin JavaScript-->
+    <script src="{% static 'js/jquery.easing.min.js' %}"></script>
 
-                <!-- Page level plugins -->
-                <script src="{%static 'js/Chart.min.js' %}"></script>
+    <!-- Custom scripts for all pages-->
+    <script src="{% static 'js/sb-admin-2.min.js' %}"></script>
 
-                <!-- Page level custom scripts -->
-                <script src="{% static 'js/chart-area-demo.js' %}"></script>
-                <script src="{% static 'js/chart-pie-demo.js' %}"></script>
-                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-                <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-                <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-                <!-- The rest of your script includes... -->
+    <!-- Page level plugins -->
+    <script src="{% static 'js/Chart.min.js' %}"></script>
 
+    <!-- Page level custom scripts -->
+    <script src="{% static 'js/chart-area-demo.js' %}"></script>
+    <script src="{% static 'js/chart-pie-demo.js' %}"></script>
 
+{% endblock content %}
 
-                {% endblock content %}
-                {% block js %}
-                // Get the canvas element
-                var ctx = document.getElementById("myAreaChart");
-                var url = ctx.getAttribute('data-url'); // Get the data URL from the canvas element
+{% block js %}
+<script>
+    // Fetch the monthly income data using AJAX and update the chart
+    (function () {
+        var ctx = document.getElementById("myAreaChart");
+        if (!ctx) return;
+        var url = ctx.getAttribute('data-url');
+        if (!url) return;
 
-                // Fetch the monthly income data using AJAX
-                fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                var monthlyIncomeData = data.monthly_income_data;
-
-                // Update the chart with the fetched data
-                myLineChart.data.datasets[0].data = monthlyIncomeData;
-                myLineChart.update();
-                })
-                .catch(error => console.error("Error fetching data:", error));
-
-                {% endblock js %}
+        fetch(url)
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (typeof myLineChart !== 'undefined' && data.monthly_income_data) {
+                    myLineChart.data.datasets[0].data = data.monthly_income_data;
+                    myLineChart.update();
+                }
+            })
+            .catch(function (error) { console.error("Error fetching data:", error); });
+    })();
+</script>
+{% endblock js %}

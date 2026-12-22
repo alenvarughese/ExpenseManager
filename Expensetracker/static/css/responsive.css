@@ -31,25 +31,35 @@ body {
     padding-bottom: 2rem;
 }
 
-/* Sidebar base (desktop) */
+/* Sidebar base (desktop: natural full-height flow, no internal scrollbars) */
 #sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
+    position: relative;
+    min-height: 100vh;
     min-width: 250px;
     max-width: 250px;
-    overflow-y: auto;
-    z-index: 1040;
+    overflow: visible;
+    z-index: 10;
     flex-shrink: 0;
     transition: transform 0.3s ease, margin-left 0.3s ease;
 }
 
 #sidebar .custom-menu {
     position: absolute;
-    top: 12px;
+    top: 8px;
     right: 0;
     margin-right: -20px;
-    z-index: 1045;
+    z-index: 1030;
+}
+
+/* Ensure nested sb-admin-2 wrapper fills the content area cleanly */
+.main-page-container #wrapper {
+    width: 100%;
+}
+
+.main-page-container #content-wrapper {
+    width: 100%;
+    min-width: 0;
+    background-color: transparent;
 }
 
 #sidebar .custom-menu .btn {
@@ -287,10 +297,13 @@ body {
         left: 0;
         bottom: 0;
         height: 100vh;
+        min-height: 100vh;
         width: 260px;
         min-width: 260px;
         max-width: 82vw;
         margin-left: 0 !important;
+        overflow-y: auto;
+        overflow-x: hidden;
         transform: translateX(-100%);
         z-index: 1040;
         box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
