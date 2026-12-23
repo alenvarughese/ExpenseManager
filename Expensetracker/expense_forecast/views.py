@@ -17,9 +17,17 @@ def forecast(request):
     # Fetch the latest 30 expenses for the current user
     expenses = Expense.objects.filter(owner=request.user).order_by('-date')[:30]
 
+    min_expenses = 10
+    expense_count = len(expenses)
+
     # Check if there are enough expenses for forecasting
-    if len(expenses) < 10:
-        messages.error(request, "Not enough expenses to make a forecast. Please add more expenses.")
+    if expense_count < min_expenses:
+        remaining = min_expenses - expense_count
+        expense_word = "expense" if remaining == 1 else "expenses"
+        messages.error(
+            request,
+            f"Not enough expenses to make a forecast. You currently have {expense_count} of {min_expenses} required — please add {remaining} more {expense_word}."
+        )
         return render(request, 'expense_forecast/index.html')
 
     # Create a DataFrame from the expenses
