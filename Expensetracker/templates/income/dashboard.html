@@ -29,9 +29,23 @@
                 <!-- Begin Page Content -->
                 <div class="container-fluid px-2 px-md-3 mt-3">
 
-                    <!-- Page Heading -->
+                    <!-- Page Heading & Month Filter -->
                     <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 0.75rem;">
                         <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+
+                        <form method="get" action="{% url 'income-summary' %}" class="d-flex flex-wrap align-items-center" style="gap: 0.4rem;">
+                            <a href="?month={{ prev_month }}" class="btn btn-sm btn-outline-secondary" title="Previous month" aria-label="Previous month">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                            <input type="month" name="month" value="{{ selected_month }}" class="form-control form-control-sm" style="width: auto;" onchange="this.form.submit()" aria-label="Select month">
+                            <a href="?month={{ next_month }}" class="btn btn-sm btn-outline-secondary" title="Next month" aria-label="Next month">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                            {% if not is_current_month %}
+                            <a href="{% url 'income-summary' %}" class="btn btn-sm btn-outline-primary">This Month</a>
+                            {% endif %}
+                        </form>
+
                         <a href="{%url 'report'%}" class="btn btn-sm btn-primary shadow-sm"><i
                                 class="fas fa-download fa-sm text-white-50"></i> Generate Report</a>
                     </div>
@@ -84,7 +98,7 @@
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Earnings
-                                                (Monthly)
+                                                ({{ selected_month_label }})
                                             </div>
                                             <div class="row no-gutters align-items-center">
                                                 <div class="col-auto">
@@ -115,7 +129,7 @@
                                     <div class="row no-gutters align-items-center">
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                                Earnings (Yearly)</div>
+                                                Earnings ({{ selected_year }})</div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800">&#8377;
                                                 {{yearly_income}}</div>
                                         </div>
@@ -138,7 +152,7 @@
                                 <!-- Card Header - Dropdown -->
                                 <div
                                     class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                    <h6 class="m-0 font-weight-bold text-primary">Earnings Overview</h6>
+                                    <h6 class="m-0 font-weight-bold text-primary">Earnings Overview ({{ selected_year }})</h6>
                                     <div class="dropdown no-arrow">
                                         <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -157,7 +171,7 @@
                                 <!-- Card Body -->
                                 <div class="card-body">
                                     <div class="chart-area">
-                                        <canvas id="myAreaChart" data-url="{% url 'monthly_income_data' %}"></canvas>
+                                        <canvas id="myAreaChart" data-url="{% url 'monthly_income_data' %}?year={{ selected_year }}"></canvas>
                                     </div>
                                 </div>
                             </div>

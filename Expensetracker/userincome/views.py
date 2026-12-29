@@ -189,42 +189,79 @@ def delete_income(request, id):
 
 @login_required(login_url='/authentication/login')
 def income_summary(request):
-    user = request.user  # Get the logged-in user
+    user = request.user
+    today = timezone.localdate()
 
-    today = timezone.now()
-    one_week_ago = today - timedelta(days=7)
-    first_day_of_month = today.replace(day=1)
-    first_day_of_year = today.replace(month=1, day=1)
+    # Parse optional ?month=YYYY-MM filter (defaults to current month)
+    month_param = request.GET.get('month', '').strip()
+    selected_year = today.year
+    selected_month = today.month
+    if month_param:
+        try:
+            parsed = datetime.strptime(month_param, '%Y-%m')
+            selected_year = parsed.year
+            selected_month = parsed.month
+        except ValueError:
+            pass
 
-    # Query the database to get daily, weekly, monthly, and yearly income for the logged-in user
-    daily_income = user.userincome_set.filter(date=today).aggregate(Sum('amount'))['amount__sum'] or 0
-    weekly_income = user.userincome_set.filter(date__range=[one_week_ago, today]).aggregate(Sum('amount'))['amount__sum'] or 0
-    monthly_income = user.userincome_set.filter(date__month=today.month).aggregate(Sum('amount'))['amount__sum'] or 0
-    yearly_income = user.userincome_set.filter(date__year=today.year).aggregate(Sum('amount'))['amount__sum'] or 0
+    selected_date = date(selected_year, selected_month, 1)
+    # Previous and next month strings for navigation buttons
+    prev_date = (selected_date - timedelta(days=1)).replace(day=1)
+    if selected_month == 12:
+        next_date = date(selected_year + 1, 1, 1)
+    else:
+        next_date = date(selected_year, selected_month + 1, 1)
+
+    # Current calendar week: Monday through today
+    start_of_week = today - timedelta(days=today.weekday())
+
+    daily_income = (
+        UserIncome.objects.filter(owner=user, date=today)
+        .aggregate(Sum('amount'))['amount__sum'] or 0
+    )
+    weekly_income = (
+        UserIncome.objects.filter(owner=user, date__range=[start_of_week, today])
+        .aggregate(Sum('amount'))['amount__sum'] or 0
+    )
+    monthly_income = (
+        UserIncome.objects.filter(
+            owner=user, date__year=selected_year, date__month=selected_month
+        )
+        .aggregate(Sum('amount'))['amount__sum'] or 0
+    )
+    yearly_income = (
+        UserIncome.objects.filter(owner=user, date__year=selected_year)
+        .aggregate(Sum('amount'))['amount__sum'] or 0
+    )
 
     context = {
         'daily_income': daily_income,
         'weekly_income': weekly_income,
         'monthly_income': monthly_income,
         'yearly_income': yearly_income,
-        
+        'selected_month': selected_date.strftime('%Y-%m'),
+        'selected_month_label': selected_date.strftime('%B %Y'),
+        'selected_year': selected_year,
+        'prev_month': prev_date.strftime('%Y-%m'),
+        'next_month': next_date.strftime('%Y-%m'),
+        'is_current_month': (selected_year == today.year and selected_month == today.month),
     }
     return render(request, 'income/dashboard.html', context)
 
 
-
-
 @login_required
 def monthly_income_data(request):
-    
-    current_year = datetime.now().year
+    year_param = request.GET.get('year', '').strip()
+    try:
+        selected_year = int(year_param) if year_param else timezone.localdate().year
+    except ValueError:
+        selected_year = timezone.localdate().year
 
-    
-    monthly_income_data = [0] * 12 
-    
+    monthly_income_data = [0] * 12
+
     monthly_data = (
         UserIncome.objects
-        .filter(owner=request.user, date__year=current_year)  
+        .filter(owner=request.user, date__year=selected_year)
         .annotate(month=ExtractMonth('date'))
         .values('month')
         .annotate(total_income=Sum('amount'))
@@ -232,11 +269,10 @@ def monthly_income_data(request):
     )
 
     for item in monthly_data:
-        month_index = item['month'] - 1  # Subtract 1 to convert month to zero-based index
+        month_index = item['month'] - 1  # Convert month (1-12) to zero-based index
         monthly_income_data[month_index] = item['total_income']
 
-   
-    return JsonResponse({'monthly_income_data': monthly_income_data})
+    return JsonResponse({'monthly_income_data': monthly_income_data, 'year': selected_year})
 
 
 
